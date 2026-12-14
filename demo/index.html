@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sipariş listesi düzenleyici | BKD Yazılım</title>
+<meta name="description" content="Karışık sipariş Excel'ini yükleyin, düzenli tabloyu ve müşteri toplamlarını alın. Dosyanız bilgisayarınızdan çıkmaz.">
+<meta name="theme-color" content="#0b1b3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --navy: #0b1b3a; --on-navy: #c5d0e6; --blue: #0057ff; --blue-dark: #0046d1;
+  --gray: #f1f3f6; --line: #d3dae5; --ink: #0b1b3a; --mute: #4a5873;
+  --gut: clamp(20px, 3.2vw, 48px);
+}
+*, *::before, *::after { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.6 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased }
+h1, h2, p, ul { margin: 0; padding: 0 }
+ul { list-style: none }
+a { color: inherit }
+h1 { font-size: clamp(34px, 4.6vw, 68px); font-weight: 400; letter-spacing: -.035em; line-height: 1.06; text-wrap: balance; max-width: 17ch }
+h2 { font-size: clamp(22px, 2vw, 28px); font-weight: 600; letter-spacing: -.02em; line-height: 1.2 }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border: 1px solid var(--blue); border-radius: 3px; background: var(--blue); color: #fff; font: 600 16px 'Manrope', system-ui, sans-serif; text-decoration: none; cursor: pointer; transition: background-color .2s }
+.btn:hover { background: var(--blue-dark) }
+.btn.line { background: #fff; color: var(--ink); border-color: #8e9ab0 }
+.btn.line:hover { background: var(--gray) }
+:focus-visible { outline: 3px solid #5b93ff; outline-offset: 3px }
+
+.top { background: var(--navy); color: #fff }
+.top nav { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding-inline: var(--gut) }
+.logo { font-size: 22px; font-weight: 500; letter-spacing: -.03em; text-decoration: none; padding-block: 8px }
+.logo b { font-weight: 800 }
+.top .btn { min-height: 46px; padding-inline: 20px; font-size: 15px }
+
+.open { background: var(--navy); color: #fff; padding: clamp(36px, 5vw, 72px) var(--gut) clamp(40px, 5vw, 72px); display: grid; grid-template-columns: 1.2fr 1fr; gap: 36px 64px; align-items: end }
+.open p { color: var(--on-navy); margin-top: 20px; max-width: 46ch }
+.drop { border: 1px dashed #7f90b3; border-radius: 3px; padding: 28px }
+.drop.over { border-color: #fff; background: #14294f }
+.drop .acts { display: flex; flex-wrap: wrap; gap: 12px }
+.drop p { margin-top: 16px; font-size: 15px }
+.drop .btn:focus-within { outline: 3px solid #5b93ff; outline-offset: 3px }
+input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0 }
+.err { margin: 24px var(--gut) 0; padding: 16px 20px; border-radius: 3px; background: #fde7e4; color: #8c1d10; font-weight: 500 }
+
+main section { padding: clamp(32px, 4vw, 56px) var(--gut) }
+.bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: 20px }
+.bar p { color: var(--mute); margin-top: 6px }
+.acts { display: flex; flex-wrap: wrap; gap: 12px }
+.sheet { overflow: auto; max-height: 560px; border: 1px solid var(--line); border-radius: 3px }
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums }
+th, td { padding: 10px 14px; text-align: left; white-space: nowrap; border-bottom: 1px solid #e4e8ef }
+th { position: sticky; top: 0; background: var(--gray); font-weight: 600; z-index: 1 }
+.num { text-align: right }
+#raw td { border-right: 1px solid #e4e8ef; height: 42px }
+#raw td:first-child { background: var(--gray); color: var(--mute); text-align: center; width: 48px }
+.why { white-space: normal; min-width: 200px }
+.tag { display: inline-block; padding: 3px 9px; border-radius: 3px; font-weight: 600; font-size: 13px; line-height: 1.5; background: #dff5ea; color: #075e36 }
+.tag.wait { background: #fdeccb; color: #7a4700 }
+.more { color: var(--mute); font-size: 15px; margin-top: 12px }
+
+.sumup { font-size: clamp(22px, 2.5vw, 36px); font-weight: 400; letter-spacing: -.025em; line-height: 1.3; max-width: 32ch; text-wrap: balance }
+.sumup b { font-weight: 700 }
+.cols { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(280px, 1fr); gap: 40px; align-items: start }
+.tot li { padding: 12px 0; border-bottom: 1px solid var(--line) }
+.tot li > div { display: flex; justify-content: space-between; gap: 16px }
+.tot b { font-variant-numeric: tabular-nums; white-space: nowrap }
+.tot i { display: block; height: 6px; margin-top: 8px; background: var(--blue); border-radius: 1px; transform-origin: left; animation: grow .7s cubic-bezier(.25, 1, .5, 1) }
+.tot small { color: var(--mute); font-size: 14px }
+@keyframes grow { from { transform: scaleX(0) } }
+.check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; padding-block: 8px }
+.check input { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--blue); flex: none }
+.notes { display: grid; gap: 8px; color: var(--mute); margin-top: 28px; max-width: 78ch }
+.end { background: var(--gray); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px }
+.end p { color: var(--mute); margin-top: 8px; max-width: 56ch }
+
+@media (max-width: 900px) {
+  .open, .cols { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 480px) {
+  .drop { padding: 20px }
+  .acts .btn { width: 100% }
+}
+@media (prefers-reduced-motion: reduce) { .tot i { animation: none } }
+</style>
+</head>
+<body>
+<header class="top"><nav aria-label="Ana menü">
+  <a class="logo" href="../"><b>BKD</b> Yazılım</a>
+  <a class="btn" href="../#iletisim">Teklif al</a>
+</nav></header>
+
+<main>
+  <div class="open">
+    <div>
+      <h1>Karışık sipariş listesini düzenli tabloya çevirin</h1>
+      <p>Müşteri adları, tarihler ve tutarlar tek biçime girer. Eksik satırlar işaretlenir, toplamlar hazır çıkar.</p>
+    </div>
+    <div class="drop" id="drop">
+      <div class="acts">
+        <button class="btn" type="button" id="sample">Örnek listeyle dene</button>
+        <label class="btn line">Kendi dosyanı seç<input type="file" id="file" accept=".xlsx,.csv"></label>
+      </div>
+      <p>Excel (.xlsx) veya CSV. Dosyanız internete gönderilmez, her şey bu bilgisayarda çalışır.</p>
+    </div>
+  </div>
+  <p class="err" id="err" role="alert" hidden></p>
+
+  <section id="before" hidden>
+    <div class="bar">
+      <div><h2 tabindex="-1" id="rawTitle">Gelen liste</h2><p id="rawInfo"></p></div>
+      <button class="btn" type="button" id="go">Listeyi düzenle</button>
+    </div>
+    <div class="sheet" tabindex="0" role="region" aria-label="Gelen liste"><table id="raw"></table></div>
+    <p class="more" id="rawMore" hidden></p>
+  </section>
+
+  <section id="after" hidden>
+    <div class="bar">
+      <h2 class="sumup" tabindex="-1" id="sumup"></h2>
+      <div class="acts">
+        <button class="btn" type="button" id="save">Excel olarak indir</button>
+        <button class="btn line" type="button" id="back">Gelen listeye dön</button>
+      </div>
+    </div>
+    <label class="check" id="dupBox"><input type="checkbox" id="dup" checked><span id="dupText"></span></label>
+    <div class="cols">
+      <div>
+        <div class="sheet" tabindex="0" role="region" aria-label="Düzenli liste"><table id="clean"></table></div>
+        <p class="more" id="cleanMore" hidden></p>
+      </div>
+      <div><h2>Müşteri toplamları</h2><ul class="tot" id="totals"></ul></div>
+    </div>
+    <ul class="notes" id="notes"></ul>
+  </section>
+
+  <section class="end">
+    <div><h2>Sizin listeniz farklı mı?</h2><p>Bu bir örnek araç. Aynı işi kendi sütunlarınıza, kurallarınıza ve kullandığınız programa göre hazırlayabiliriz.</p></div>
+    <a class="btn" href="../#iletisim">Listenizi konuşalım</a>
+  </section>
+</main>
+
+<script id="core">
+// ---- Metin, sayı ve tarih ----
+const MONTHS = ['ocak', 'subat', 'mart', 'nisan', 'mayis', 'haziran', 'temmuz', 'agustos', 'eylul', 'ekim', 'kasim', 'aralik']
+const text = (v) => v == null ? '' : String(v).replace(/\s+/g, ' ').trim()
+const fold = (v) => text(v).toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+const key = (v) => fold(v).replace(/[^a-z0-9]+/g, ' ').trim()
+const mixed = (v) => v !== v.toLocaleUpperCase('tr') && v !== v.toLocaleLowerCase('tr')
+// ABC Ltd gibi adlarda kısaltma büyük kalır
+const title = (v) => text(v).split(' ').map((w) => mixed(text(v)) && /^\p{Lu}{2,4}$/u.test(w) ? w : w.toLocaleLowerCase('tr')).join(' ').replace(/(^|[\s.\-/&(])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('tr'))
+  .replace(/(\d\s*)(Lt|Kg|Gr|Ml|Cm|Mm|M|L|G)(?!\p{L})/giu, (m, n, u) => n + u.toLowerCase())
+
+// Türkçe yazım: 12.400,50 ve 1.200 binlik, 12,5 ondalık
+function number(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null
+  const m = text(v).match(/-?\d[\d.,\s]*/)
+  if (!m) return null
+  let s = m[0].replace(/\s/g, '').replace(/[.,]+$/, '')
+  const dot = s.lastIndexOf('.'), comma = s.lastIndexOf(',')
+  if (dot >= 0 && comma >= 0) s = comma > dot ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '')
+  else if (comma >= 0) s = s.split(',').length > 2 ? s.replace(/,/g, '') : s.replace(',', '.')
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '')
+  const n = Number(s)
+  return Number.isFinite(n) ? n : null
+}
+
+// Sonuç: YYYY-AA-GG. Yılı yazmayan ya da takvimde olmayan tarih boş kalır.
+function date(v) {
+  let y, m, d
+  if (typeof v === 'number') {
+    if (v < 20000 || v > 80000) return null
+    return new Date(Math.round((Math.floor(v) - 25569) * 864e5)).toISOString().slice(0, 10)
+  }
+  const s = fold(v)
+  let p = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?!\d)/)
+  if (p) [, y, m, d] = p
+  else if ((p = s.match(/^(\d{1,2})[-./\s]+(\d{1,2})[-./\s]+(\d{4}|\d{2})(?!\d)/))) [, d, m, y] = p
+  else if ((p = s.match(/^(\d{1,2})[-./\s]*([a-z]+)[-./\s]*(\d{4})(?!\d)/))) { [, d, m, y] = p; m = p[2].length > 2 ? MONTHS.findIndex((x) => x.startsWith(p[2])) + 1 : 0 }
+  else return null
+  y = +y < 100 ? 2000 + +y : +y
+  const t = new Date(Date.UTC(y, m - 1, +d))
+  return +m && t.getUTCMonth() === m - 1 && t.getUTCDate() === +d ? t.toISOString().slice(0, 10) : null
+}
+
+// ---- Listeyi düzenleme ----
+const FIELDS = [
+  ['date', /tarih|\bdate\b/], ['customer', /musteri|firma|cari|unvan|alici/], ['product', /urun|malzeme|stok ad|\bcins|aciklama/],
+  ['qty', /adet|miktar|\bkoli\b|\bqty\b/], ['price', /fiyat|\bbirim (tutar|bedel)/], ['total', /tutar|toplam|bedel/],
+]
+function headerOf(rows) {
+  let best = null
+  rows.slice(0, 20).forEach((row, at) => {
+    const cols = {}, used = new Set()
+    for (const [name, re] of FIELDS) {
+      const i = row.findIndex((c, j) => !used.has(j) && typeof c !== 'number' && text(c).length < 40 && re.test(key(c)) && !/\b(no|kod|kodu)$/.test(key(c)))
+      if (i >= 0) { cols[name] = i; used.add(i) }
+    }
+    const score = Object.keys(cols).length
+    if (cols.customer != null && (cols.total != null || cols.qty != null) && score >= 3 && (!best || score > best.score)) best = { at, cols, score, names: row }
+  })
+  return best
+}
+function tidy(rows) {
+  const head = headerOf(rows)
+  if (!head) return null
+  const { cols } = head, items = [], names = {}, groups = { customer: {}, product: {} }
+  const get = (row, f) => cols[f] == null ? null : row[cols[f]]
+  let skipped = 0
+  rows.forEach((row, i) => {
+    if (i <= head.at || !row.some((c) => text(c))) return
+    const customer = text(get(row, 'customer')), product = text(get(row, 'product'))
+    const first = key(row.find((c) => text(c)))
+    if (/^(genel |ara )?toplam\b/.test(first) || key(customer) === key(head.names[cols.customer])) { skipped++; return }
+    const q = get(row, 'qty'), qty = number(q), price = number(get(row, 'price')), written = number(get(row, 'total'))
+    const unit = typeof q === 'string' ? (text(q).match(/\p{L}+/u) || [''])[0].toLocaleLowerCase('tr') : ''
+    const calc = qty != null && price != null ? Math.round(qty * price * 100) / 100 : null
+    const it = { line: i + 1, date: date(get(row, 'date')), customer, product, qty, unit, price, total: written ?? calc, computed: written == null && calc != null, why: [] }
+    if (!customer) it.why.push('Müşteri adı yok')
+    if (cols.product != null && !product) it.why.push('Ürün yok')
+    if (cols.date != null && !it.date) it.why.push(text(get(row, 'date')) ? `Tarih anlaşılmadı: ${text(get(row, 'date'))}` : 'Tarih yok')
+    if (cols.qty != null && qty == null) it.why.push('Adet yok')
+    if (it.total == null) it.why.push('Tutar yok')
+    if (written != null && calc != null && Math.abs(written - calc) > .5) it.why.push(`Adet × fiyat ${money(calc)} ediyor`)
+    for (const f of ['customer', 'product']) if (it[f]) { const g = groups[f][key(it[f])] ||= {}; g[it[f]] = (g[it[f]] || 0) + 1 }
+    items.push(it)
+  })
+  // Aynı adın yazımlarından Türkçe harfi en çok, en sık geçen seçilir
+  const marks = (s) => (s.match(/[çğıöşüÇĞİÖŞÜ]/g) || []).length
+  for (const f of ['customer', 'product']) for (const [k, g] of Object.entries(groups[f]))
+    (names[f] ||= {})[k] = title(Object.keys(g).sort((a, b) => marks(b) - marks(a) || mixed(b) - mixed(a) || g[b] - g[a])[0])
+  const seen = new Map()
+  for (const it of items) {
+    for (const f of ['customer', 'product']) if (it[f]) it[f] = names[f][key(it[f])]
+    const id = JSON.stringify([it.date, it.customer, it.product, it.qty, it.total])
+    if (it.date && it.customer && it.total != null && seen.has(id)) it.dupOf = seen.get(id)
+    else seen.set(id, it.line)
+  }
+  items.sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || a.line - b.line)
+  const merged = Object.values(groups.customer).reduce((n, g) => n + (Object.keys(g).length > 1), 0)
+  const used = new Set(Object.values(cols))
+  return { items, cols, skipped, merged, unused: head.names.map(text).filter((n, i) => n && !used.has(i)) }
+}
+function summary(items) {
+  const by = new Map()
+  for (const it of items) if (it.total != null) { const k = it.customer || 'Adı yazılmamış', c = by.get(k) || { name: k, total: 0, count: 0 }; c.total += it.total; c.count++; by.set(k, c) }
+  const list = [...by.values()].sort((a, b) => b.total - a.total)
+  return { list, total: list.reduce((n, c) => n + c.total, 0), waiting: items.filter((i) => i.why.length).length }
+}
+const money = (n) => n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\u00a0₺'
+const day = (d) => d ? d.split('-').reverse().join('.') : ''
+
+// ---- Dosya okuma ----
+function csv(buf) {
+  let s
+  try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf) } catch { s = new TextDecoder('windows-1254').decode(buf) }
+  s = s.replace(/^\ufeff/, '')
+  const top = s.split(/\r?\n/).slice(0, 20).join('\n'), sep = [';', '\t', ','].sort((a, b) => top.split(b).length - top.split(a).length)[0]
+  const rows = [[]]; let cell = '', quoted = false
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]
+    if (quoted) { if (c !== '"') cell += c; else if (s[i + 1] === '"') { cell += c; i++ } else quoted = false }
+    else if (c === '"' && !cell) quoted = true
+    else if (c === sep) { rows.at(-1).push(cell); cell = '' }
+    else if (c === '\n') { rows.at(-1).push(cell.replace(/\r$/, '')); cell = ''; rows.push([]) }
+    else cell += c
+  }
+  rows.at(-1).push(cell)
+  return rows
+}
+async function unzip(buf) {
+  const v = new DataView(buf), files = {}
+  let e = buf.byteLength - 22
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--
+  if (e < 0) throw new Error('zip')
+  let p = v.getUint32(e + 16, true)
+  for (let n = v.getUint16(e + 10, true); n--;) {
+    const len = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true)
+    const name = new TextDecoder().decode(new Uint8Array(buf, p + 46, len))
+    const start = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true)
+    files[name] = { packed: v.getUint16(p + 10, true) === 8, data: new Uint8Array(buf, start, v.getUint32(p + 20, true)) }
+    p += 46 + len + v.getUint16(p + 30, true) + v.getUint16(p + 32, true)
+  }
+  return async (name) => {
+    const f = files[name]
+    if (!f) return null
+    return new Response(f.packed ? new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw')) : f.data).text()
+  }
+}
+async function xlsx(buf) {
+  const read = await unzip(buf), xml = (s) => new DOMParser().parseFromString(s, 'application/xml'), all = (n, t) => [...n.getElementsByTagNameNS('*', t)]
+  const words = (n) => all(n, 't').filter((t) => t.parentNode.localName !== 'rPh').map((t) => t.textContent).join('')
+  const id = [...all(xml(await read('xl/workbook.xml')), 'sheet')[0].attributes].find((a) => a.localName === 'id' && a.prefix).value
+  const target = all(xml(await read('xl/_rels/workbook.xml.rels')), 'Relationship').find((r) => r.getAttribute('Id') === id).getAttribute('Target')
+  const shared = await read('xl/sharedStrings.xml'), strings = shared ? all(xml(shared), 'si').map(words) : []
+  const rows = []
+  for (const r of all(xml(await read(target.startsWith('/') ? target.slice(1) : 'xl/' + target)), 'row')) {
+    const row = rows[(+r.getAttribute('r') || rows.length + 1) - 1] = []
+    for (const c of all(r, 'c')) {
+      const ref = (c.getAttribute('r') || '').match(/^[A-Z]+/), col = ref ? [...ref[0]].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) - 1 : row.length
+      const t = c.getAttribute('t'), val = all(c, 'v')[0]?.textContent
+      row[col] = t === 's' ? strings[+val] : t === 'inlineStr' ? words(c) : val == null || t === 'e' ? null : t === 'str' || t === 'd' ? val : t === 'b' ? null : Number(val)
+    }
+  }
+  return Array.from(rows, (r) => Array.from(r || [], (c) => c ?? null))
+}
+
+// ---- Excel yazma ----
+function zip(files) {
+  const table = Array.from({ length: 256 }, (_, n) => { for (let k = 8; k--;) n = n & 1 ? n >>> 1 ^ 0xedb88320 : n >>> 1; return n >>> 0 })
+  const parts = [], dir = []; let at = 0
+  for (const [name, body] of Object.entries(files)) {
+    const n = new TextEncoder().encode(name), d = new TextEncoder().encode(body)
+    let crc = -1; for (const b of d) crc = crc >>> 8 ^ table[(crc ^ b) & 255]; crc = (crc ^ -1) >>> 0
+    const h = (sig, extra) => { const v = new DataView(new ArrayBuffer(extra ? 46 : 30)), o = extra ? 2 : 0; v.setUint32(0, sig, true); if (extra) v.setUint16(4, 20, true); v.setUint16(4 + o, 20, true); v.setUint16(6 + o, 0x800, true); v.setUint16(12 + o, 33, true); v.setUint32(14 + o, crc, true); v.setUint32(18 + o, d.length, true); v.setUint32(22 + o, d.length, true); v.setUint16(26 + o, n.length, true); if (extra) v.setUint32(42, at, true); return new Uint8Array(v.buffer) }
+    dir.push(h(0x02014b50, true), n); parts.push(h(0x04034b50), n, d); at += 30 + n.length + d.length
+  }
+  const size = dir.reduce((n, d) => n + d.length, 0), end = new DataView(new ArrayBuffer(22)), count = Object.keys(files).length
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, count, true); end.setUint16(10, count, true); end.setUint32(12, size, true); end.setUint32(16, at, true)
+  return new Blob([...parts, ...dir, end.buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+}
+function workbook(sheets) {
+  const esc = (s) => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+  const ns = 'http://schemas.openxmlformats.org/', head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', rel = ns + 'officeDocument/2006/relationships'
+  const cell = (v, i, r, top) => {
+    const ref = String.fromCharCode(65 + i) + r
+    if (v == null || v === '') return ''
+    if (typeof v === 'object') return `<c r="${ref}" s="${v.date ? 2 : 3}"><v>${v.date ? Date.parse(v.date) / 864e5 + 25569 : v.money}</v></c>`
+    return typeof v === 'number' ? `<c r="${ref}"><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"${top ? ' s="1"' : ''}><is><t xml:space="preserve">${esc(v)}</t></is></c>`
+  }
+  const files = {
+    '[Content_Types].xml': `${head}<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`,
+    '_rels/.rels': `${head}<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml': `${head}<workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${rel}"><sheets>${sheets.map((s, i) => `<sheet name="${esc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': `${head}<Relationships xmlns="${ns}package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${rel}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${rel}/styles" Target="styles.xml"/></Relationships>`,
+    'xl/styles.xml': `${head}<styleSheet xmlns="${ns}spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd\\.mm\\.yyyy"/><numFmt numFmtId="165" formatCode="#,##0.00\\ &quot;₺&quot;"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B1B3A"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="165" applyNumberFormat="1"/></cellXfs></styleSheet>`,
+  }
+  sheets.forEach((s, i) => {
+    files[`xl/worksheets/sheet${i + 1}.xml`] = `${head}<worksheet xmlns="${ns}spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${s.widths.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${s.rows.map((r, n) => `<row r="${n + 1}">${r.map((v, c) => cell(v, c, n + 1, !n)).join('')}</row>`).join('')}</sheetData></worksheet>`
+  })
+  return zip(files)
+}
+function exportBook(items) {
+  const cash = (n) => n == null ? null : { money: n }, when = (d) => d ? { date: d } : null, sum = summary(items)
+  const line = (it) => [when(it.date), it.customer, it.product, it.qty, it.unit, cash(it.price), cash(it.total)]
+  const top = ['Tarih', 'Müşteri', 'Ürün', 'Adet', 'Birim', 'Birim fiyat', 'Tutar'], widths = [13, 26, 26, 9, 9, 15, 16]
+  return workbook([
+    { name: 'Düzenli liste', widths: [...widths, 44], rows: [[...top, 'Kontrol notu'], ...items.map((it) => [...line(it), it.why.join(', ')])] },
+    { name: 'Müşteri toplamları', widths: [28, 10, 18], rows: [['Müşteri', 'Sipariş', 'Toplam'], ...sum.list.map((c) => [c.name, c.count, cash(c.total)]), ['Genel toplam', sum.list.reduce((n, c) => n + c.count, 0), cash(sum.total)]] },
+    { name: 'Kontrol edilecekler', widths: [14, ...widths, 44], rows: [['Gelen satır', ...top, 'Neden'], ...items.filter((it) => it.why.length).map((it) => [it.line, ...line(it), it.why.join(', ')])] },
+  ])
+}
+
+const SAMPLE = [
+  ['MART AYI SİPARİŞLER (son hali 2)'], [],
+  ['Sip. No', 'TARİH', 'Müşteri Adı', 'Ürün', 'Miktar', 'Birim Fiyat', 'Tutar'],
+  ['101', '02.03.2026', 'AKIN GIDA', 'zeytinyağı 5 lt', '40 koli', '310', '12.400,00 TL'],
+  ['102', '3/3/26', 'Yıldız Market', 'Domates Salçası', '25 koli', '350,00', '8750'],
+  ['103', '2026-03-03', 'akın gıda', 'DOMATES SALÇASI', '10 koli', '350', '3.500 TL'],
+  ['104', '4 Mart 2026', 'Deniz  Toptan', 'Makarna 500 gr', '60 koli', '₺ 120', '7.200,00'],
+  ['104', '04.03.2026', 'DENİZ TOPTAN', 'makarna 500 gr', '60 koli', '120', '7.200 TL'],
+  [],
+  ['105', '05/03/2026', 'yildiz market', 'Zeytinyağı 5 LT', '12 koli', '310', '3720'],
+  ['106', '6.3.2026', 'Akin Gida', 'Pirinç 1 kg', '30 koli', '95,50', '2.865,00'],
+  ['107', '', 'Çınar Ticaret', 'pirinç 1 kg', '20 koli', '95,50', '1910 TL'],
+  ['108', '09-03-2026', 'ÇINAR TİCARET', 'Makarna 500 gr', '15 koli', '120', ''],
+  ['109', '10 mart 2026', 'Yıldız Market', 'PİRİNÇ 1 KG', '50 koli', '95,50', '4.575,00'],
+  ['110', '11.03.2026', 'deniz toptan', 'Domates salçası', '', '', 'sorulacak'],
+  ['111', '12.03.2026', 'Akın Gıda', 'zeytinyağı 5 lt', '18 koli', '310', '5.580,00 TL'],
+  ['', '', 'TOPLAM', '', '', '', '57.700'],
+]
+</script>
+<script>
+const $ = (id) => document.getElementById(id), LIMIT = 200
+let rows = null, result = null, fileName = ''
+const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e }
+const jump = (box, focus) => { box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); focus.focus({ preventScroll: true }) }
+const fail = (msg) => { $('err').textContent = msg; $('err').hidden = !msg }
+const more = (id, n) => { $(id).hidden = n <= LIMIT; $(id).textContent = `Ekranda ilk ${LIMIT} satır var. Toplamlar ve Excel dosyası ${n} satırın hepsini içerir.` }
+
+function showRaw(data, name) {
+  fail(''); rows = data; fileName = name; $('after').hidden = true
+  const filled = rows.filter((r) => r.some((c) => text(c))).length
+  if (!filled) { $('before').hidden = true; return fail('Bu dosyanın ilk sayfası boş görünüyor.') }
+  const wide = rows.reduce((n, r) => Math.max(n, r.length), 0), body = el('tbody'), hd = headerOf(rows), dc = hd?.cols.date
+  rows.slice(0, LIMIT).forEach((r, i) => {
+    const tr = el('tr'); tr.append(el('td', i + 1))
+    for (let c = 0; c < wide; c++) tr.append(el('td', typeof r[c] === 'number' ? (c === dc && date(r[c]) ? day(date(r[c])) : r[c].toLocaleString('tr-TR')) : r[c] ?? ''))
+    body.append(tr)
+  })
+  $('raw').replaceChildren(body)
+  $('rawInfo').textContent = `${name}, ${filled} dolu satır`
+  more('rawMore', rows.length)
+  $('before').hidden = false
+  jump($('before'), $('rawTitle'))
+}
+const visible = () => $('dup').checked ? result.items.filter((i) => !i.dupOf) : result.items
+function draw() {
+  const items = visible(), s = summary(items), dups = result.items.filter((i) => i.dupOf)
+  const b = (t) => el('b', t)
+  $('sumup').replaceChildren(b(`${items.length} sipariş`), ', toplam ', b(money(s.total)), s.waiting ? '. ' : '. Kontrol edilecek satır yok.', ...(s.waiting ? [b(`${s.waiting} satır`), ' kontrol bekliyor.'] : []))
+  $('dupBox').hidden = !dups.length
+  $('dupText').textContent = `Tekrar eden ${dups.length} satırı çıkar (gelen listede satır ${dups.slice(0, 8).map((d) => d.line).join(', ')}${dups.length > 8 ? '…' : ''})`
+  const head = el('thead'), htr = el('tr'), body = el('tbody')
+  ;[['Tarih'], ['Müşteri'], ['Ürün'], ['Adet', 1], ['Birim fiyat', 1], ['Tutar', 1], ['Durum']].forEach(([t, n]) => { const th = el('th', t, n ? 'num' : ''); th.scope = 'col'; htr.append(th) })
+  head.append(htr)
+  for (const it of items.slice(0, LIMIT)) {
+    const tr = el('tr'), st = el('td', null, it.why.length ? 'why' : '')
+    st.append(el('span', it.why.length ? 'Kontrol et' : 'Tamam', it.why.length ? 'tag wait' : 'tag'), it.why.length ? ' ' + it.why.join(', ') : '')
+    tr.append(el('td', day(it.date) || '–'), el('td', it.customer || '–'), el('td', it.product || '–'), el('td', it.qty == null ? '–' : `${it.qty.toLocaleString('tr-TR')} ${it.unit}`.trim(), 'num'), el('td', it.price == null ? '–' : money(it.price), 'num'), el('td', it.total == null ? '–' : money(it.total), 'num'), st)
+    body.append(tr)
+  }
+  $('clean').replaceChildren(head, body); more('cleanMore', items.length)
+  const max = Math.max(...s.list.map((c) => c.total), 1)
+  $('totals').replaceChildren(...s.list.slice(0, 12).map((c) => {
+    const li = el('li'), row = el('div'), bar = el('i'); row.append(el('span', c.name), b(money(c.total))); bar.style.width = Math.max(1, c.total / max * 100) + '%'
+    li.append(row, el('small', `${c.count} sipariş`), bar); return li
+  }), ...(s.list.length > 12 ? [el('li', `${s.list.length - 12} müşteri daha Excel dosyasında`)] : []))
+  const open = items.filter((i) => i.total == null).length
+  $('notes').replaceChildren(...[
+    result.merged && `${result.merged} müşterinin farklı yazılmış adı tek ada birleştirildi.`,
+    items.some((i) => i.computed) && `Tutarı yazılmamış ${items.filter((i) => i.computed).length} satır, adet × fiyat ile hesaplandı.`,
+    open && `Tutarı bilinmeyen ${open} satır toplama girmedi.`,
+    result.skipped && `${result.skipped} toplam veya tekrar başlık satırı sipariş sayılmadı.`,
+    result.unused.length && `Kullanılmayan sütunlar: ${result.unused.join(', ')}.`,
+  ].filter(Boolean).map((t) => el('li', t)))
+}
+$('go').onclick = () => {
+  result = tidy(rows)
+  if (!result || !result.items.length) { fail('Sütun başlıkları bulunamadı. Listede en az müşteri, tutar veya adet, bir de tarih, ürün ya da fiyat sütunu olmalı.'); return jump($('err'), $('go')) }
+  fail(''); $('dup').checked = true; draw(); $('before').hidden = true; $('after').hidden = false; jump($('after'), $('sumup'))
+}
+$('dup').onchange = draw
+$('back').onclick = () => { $('after').hidden = true; $('before').hidden = false; jump($('before'), $('rawTitle')) }
+$('sample').onclick = () => showRaw(SAMPLE, 'Örnek liste (uydurma veriler)')
+$('save').onclick = () => {
+  const a = el('a'); a.href = URL.createObjectURL(exportBook(visible())); a.download = 'duzenli-siparis-listesi.xlsx'
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4)
+}
+async function load(f) {
+  if (!f) return
+  if (!/\.(xlsx|csv)$/i.test(f.name)) return fail('Bu dosya türü açılamıyor. Excel’de Farklı Kaydet ile .xlsx olarak kaydedip tekrar deneyin.')
+  if (f.size > 15e6) return fail('Dosya çok büyük. Bu örnek araç 15 MB’a kadar dosya açar.')
+  try { const buf = await f.arrayBuffer(); showRaw(/\.csv$/i.test(f.name) ? csv(buf) : await xlsx(buf), f.name) }
+  catch (e) { console.warn(e); fail('Dosya okunamadı. Şifreliyse şifresini kaldırıp .xlsx olarak yeniden kaydedin.') }
+}
+$('file').onchange = (e) => { load(e.target.files[0]); e.target.value = '' }
+addEventListener('dragover', (e) => { e.preventDefault(); $('drop').classList.add('over') })
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop').classList.remove('over') })
+addEventListener('drop', (e) => { e.preventDefault(); $('drop').classList.remove('over'); load(e.dataTransfer.files[0]) })
+</script>
+</body>
+</html>
