@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BKD Yazılım | ERP, entegrasyon ve yapay zeka</title>
+<meta name="description" content="BKD Yazılım, şirketler için ERP geliştirir, programları birbirine bağlar ve evrak işini yapay zeka ile azaltır.">
+<meta property="og:title" content="BKD Yazılım">
+<meta property="og:description" content="BKD Yazılım, şirketler için ERP geliştirir, programları birbirine bağlar ve evrak işini yapay zeka ile azaltır.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta name="theme-color" content="#0b1b3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --navy: #0b1b3a; --navy-2: #14294f; --on-navy: #c5d0e6; --hair: rgb(255 255 255 / .24);
+  --blue: #0057ff; --blue-dark: #0046d1; --gray: #f1f3f6; --line: #d3dae5; --ink: #0b1b3a; --mute: #4a5873;
+  --gut: clamp(20px, 3.2vw, 48px); --head: 76px; --ease: cubic-bezier(.25, 1, .5, 1);
+}
+*, *::before, *::after { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: var(--head) }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.6 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0 }
+ul, ol { list-style: none }
+a { color: inherit }
+h1, h2 { font-weight: 400; letter-spacing: -.035em; line-height: 1.06; text-wrap: balance }
+h2 { font-size: clamp(36px, 5.4vw, 80px) }
+h3 { font-size: clamp(21px, 1.9vw, 27px); font-weight: 600; letter-spacing: -.02em; line-height: 1.2 }
+.soft { opacity: .62 }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border: 0; border-radius: 3px; background: var(--blue); color: #fff; font: 600 16px 'Manrope', system-ui, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .2s }
+.btn:hover { background: var(--blue-dark) }
+:focus-visible { outline: 3px solid #5b93ff; outline-offset: 3px }
+.tag { padding: 3px 9px; border-radius: 3px; font-weight: 600; font-size: 13px; line-height: 1.5; background: #dff5ea; color: #0a7a47; white-space: nowrap }
+.tag.wait { background: #fdeccb; color: #8a5200 }
+
+/* words rise out of their own line */
+.w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-block: .12em .2em; margin-block: -.12em -.2em }
+.w > span { display: inline-block }
+.js .rise .w > span { transform: translateY(125%); transition: transform .8s var(--ease) calc(var(--i) * 55ms) }
+.js .rise.seen .w > span { transform: none }
+.draw { height: 1px; background: var(--c, var(--line)) }
+.js .draw { transform: scaleX(0); transform-origin: left; transition: transform .9s cubic-bezier(.6, 0, .3, 1) var(--d, 0s) }
+.js .draw.seen { transform: none }
+
+/* Header */
+.top { position: sticky; top: 0; z-index: 20; background: var(--navy); color: #fff }
+.top nav { display: flex; align-items: center; gap: clamp(16px, 3.4vw, 52px); height: var(--head); padding-inline: var(--gut) }
+.logo { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 500; letter-spacing: -.03em; text-decoration: none; margin-right: auto; white-space: nowrap }
+.logo b { font-weight: 800 }
+.links { display: flex; gap: clamp(20px, 3vw, 46px) }
+.links a { color: var(--on-navy); text-decoration: none; font-size: 15px; font-weight: 500; padding: 12px 0; white-space: nowrap; transition: color .2s }
+.links a:hover { color: #fff }
+.top .btn { min-height: 46px; padding-inline: 20px; font-size: 15px }
+.burger { display: none; width: 46px; height: 46px; background: none; border: 0; color: #fff; padding: 0; cursor: pointer }
+.burger i { display: block; width: 24px; height: 2px; margin: 6px auto; background: currentColor; transition: transform .3s }
+.burger[aria-expanded=true] i:first-child { transform: translateY(4px) rotate(45deg) }
+.burger[aria-expanded=true] i:last-child { transform: translateY(-4px) rotate(-45deg) }
+
+/* Hero */
+.hero { position: relative; background: var(--navy); color: #fff; min-height: max(560px, calc(100svh - var(--head))); display: flex; flex-direction: column; justify-content: flex-end; overflow: clip; padding-inline: var(--gut) }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.hero::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, var(--navy) 68%) }
+.hero > div { position: relative; z-index: 1 }
+.hero .line { position: absolute; top: 0; left: var(--gut); right: var(--gut) }
+.say { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; padding-bottom: 36px }
+h1 { font-size: clamp(40px, 7vw, 104px); line-height: 1.02 }
+.say p { color: var(--on-navy); flex: 0 1 370px; text-wrap: pretty }
+.foot { display: flex; justify-content: space-between; gap: 8px 24px; padding-block: 20px 24px; font-size: 15px; color: var(--on-navy) }
+
+/* Draggable screens */
+.screens { padding-block: clamp(72px, 8vw, 128px) clamp(56px, 6vw, 96px); overflow: clip }
+.intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 48px; padding-inline: var(--gut) }
+.intro p { flex: 0 1 380px; color: var(--mute); font-size: 18px }
+.rail { display: flex; align-items: flex-start; gap: clamp(16px, 2.4vw, 36px); margin-top: 32px; padding: 24px var(--gut) 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gut); scrollbar-width: none }
+.rail::-webkit-scrollbar { display: none }
+.rail.drag { scroll-snap-type: none; user-select: none }
+.rail article { flex: 0 0 clamp(290px, var(--w), 560px); margin-top: var(--up); min-height: var(--h); scroll-snap-align: start; background: var(--gray); border-radius: 3px; padding: clamp(20px, 2vw, 30px); display: flex; flex-direction: column; font-size: 15px }
+.js .rail article { transform: translateX(calc(var(--n) * 90px + 60px)); opacity: 0; transition: transform 1.2s var(--ease), opacity .6s }
+.js .rail.seen article { transform: none; opacity: 1 }
+.rail article.dark { background: var(--navy); color: #fff }
+.rail article > p { color: var(--mute); margin-top: 8px }
+.rail .dark > p { color: var(--on-navy) }
+.box { margin-top: auto; padding-top: 24px }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums }
+.dark .row { border-color: var(--hair) }
+.bar { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: center; padding: 7px 0 }
+.bar div { background: var(--navy-2); border-radius: 2px; height: 32px; position: relative }
+.bar i { position: absolute; inset: 0 auto 0 var(--a); width: var(--l); background: var(--blue); border-radius: 2px; font: 600 13px/32px 'Manrope', sans-serif; padding-left: 9px; white-space: nowrap; overflow: hidden }
+.bar:nth-child(even) i { background: #dbe6ff; color: var(--navy) }
+.sign { height: 92px; border-bottom: 1px solid var(--ink); width: 100% }
+.sign path { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0 }
+.js .sign path { stroke-dashoffset: 1; transition: stroke-dashoffset 2s ease-in-out .9s }
+.js .seen .sign path { stroke-dashoffset: 0 }
+.glass { position: fixed; left: -56px; top: -56px; z-index: 30; width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; background: rgb(0 87 255 / .82); color: #fff; pointer-events: none; font-weight: 600; font-size: 15px; scale: 0; opacity: 0; transition: scale .25s, opacity .25s }
+.glass.on { scale: 1; opacity: 1 }
+@media (hover: hover) and (pointer: fine) { .rail { cursor: grab } .rail.drag { cursor: grabbing } }
+.ctl { display: flex; gap: 8px; padding: 16px var(--gut) 0 }
+.ctl button { width: 50px; height: 50px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--ink); cursor: pointer; transition: border-color .2s }
+.ctl button:hover { border-color: var(--ink) }
+.ctl svg { display: block; margin: auto }
+
+/* Services */
+.work { display: grid; grid-template-columns: 4fr 8fr; gap: 40px clamp(32px, 5vw, 80px); padding: clamp(56px, 6vw, 96px) var(--gut) clamp(72px, 9vw, 140px) }
+.work h2 { font-size: clamp(32px, 3.3vw, 48px) }
+.work > div > p { color: var(--mute); margin-top: 18px; max-width: 34ch }
+.four { display: grid; grid-template-columns: 1fr 1fr; gap: 56px clamp(24px, 3vw, 48px) }
+.four h3 { padding: 14px 0 22px }
+.four li { color: var(--mute); padding: 3px 0 }
+
+/* AI */
+.ai { background: var(--gray); padding: clamp(56px, 6vw, 88px) var(--gut) }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px }
+.tabs button { min-height: 54px; padding: 10px 16px; border: 0; border-radius: 3px; background: #fff; color: var(--mute); font: 600 16px/1.3 'Manrope', sans-serif; cursor: pointer; transition: background-color .25s, color .25s }
+.tabs button:hover { color: var(--ink) }
+.tabs [aria-selected=true], .tabs [aria-selected=true]:hover { background: var(--blue); color: #fff }
+.ai-in { display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(32px, 5vw, 80px); margin-top: 48px }
+.ai-l { display: flex; flex-direction: column; align-items: flex-start }
+.ai-l h2 { font-size: clamp(34px, 4.2vw, 62px) }
+.ai-l > p { color: var(--mute); margin: 18px 0 28px; max-width: 42ch }
+.ai-l ul { margin-top: auto; padding-top: 40px; width: min(100%, 420px) }
+.ai-l li { border-top: 1px solid #c3ccd9; padding: 13px 0 }
+.stage { position: relative; background: var(--navy); min-height: 520px; display: grid; place-items: center; padding: 32px 20px; overflow: clip }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.paper { position: relative; width: min(100%, 360px); min-height: 340px; background: #fff; border-radius: 3px; padding: 26px; font-size: 15px; display: flex; flex-direction: column }
+.paper[hidden] { display: none }
+.paper h3 { margin-bottom: 16px }
+.paper dl div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line) }
+.paper dt { color: var(--mute) }
+.paper dd { font-weight: 700; padding: 0 6px; background: linear-gradient(#cfe0ff, #cfe0ff) no-repeat 0 0 / 100% 100% }
+.paper small { margin-top: auto; padding-top: 18px; font-size: 14px; color: var(--mute) }
+.js .play dd { animation: mark .6s var(--ease) calc(.3s + var(--k) * .28s) both }
+@keyframes mark { from { background-size: 0 100% } }
+.eq { display: flex; align-items: flex-end; gap: 5px; height: 96px; margin-bottom: 18px }
+.eq i { flex: 1; height: var(--v); background: var(--blue); transform-origin: bottom }
+.js .play .eq i { animation: grow .7s var(--ease) calc(var(--k) * 40ms) both }
+@keyframes grow { from { transform: scaleY(.05) } }
+.msg { background: var(--gray); padding: 12px 14px; border-radius: 3px; max-width: 88% }
+.msg + .msg { background: var(--blue); color: #fff; margin: 12px 0 0 auto }
+.js .play .msg + .msg { animation: pop .5s var(--ease) .5s both }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) } }
+
+/* One record: stays put while the next section slides over it */
+.one { position: sticky; top: 0; z-index: 0; min-height: 100svh; background: var(--navy); color: #fff; display: grid; place-items: center; text-align: center; overflow: clip; padding: calc(var(--head) + 24px) var(--gut) 48px }
+.cells { position: absolute; inset: 0; display: flex; justify-content: center; gap: 18px }
+.cells div { flex: 0 0 var(--w); margin-top: var(--t); display: grid; gap: 14px; align-content: start }
+.cells span { height: 74px; display: grid; place-items: center; background: var(--navy-2); color: #93a7cf; font-size: 15px; font-weight: 600; border-radius: 3px; transition: background-color .8s, color .8s }
+.cells .on { background: var(--blue); color: #fff }
+.one::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse 46% 78% at center, var(--navy) 52%, transparent) }
+.one > section, .one > .mid { position: relative; z-index: 2; max-width: 460px }
+.big { font-size: clamp(130px, 19vw, 260px); line-height: 1; font-weight: 600; letter-spacing: -.05em; font-variant-numeric: tabular-nums }
+.mid h2 { font-size: clamp(26px, 2.6vw, 36px); margin-bottom: 20px }
+.mid p { color: var(--on-navy); margin-bottom: 34px }
+.over { position: relative; z-index: 1; background: #fff }
+
+/* Steps and questions */
+.ask { display: grid; grid-template-columns: 1fr 1fr }
+.how { background: var(--gray); padding: clamp(64px, 8vw, 128px) clamp(20px, 6vw, 96px) }
+.how h2, .qa h2 { font-size: clamp(34px, 3.9vw, 58px) }
+.how ol { margin-top: 40px; counter-reset: s }
+.how li { counter-increment: s; background: #fff; border-radius: 3px; padding: 20px 24px; margin-top: 10px; display: grid; grid-template-columns: 40px 1fr }
+.how li::before { content: counter(s); color: var(--blue); font-weight: 700; font-size: 21px; line-height: 1.35 }
+.how h3 { font-size: 20px }
+.how li p { color: var(--mute); margin-top: 4px; font-size: 16px }
+.qa { padding: clamp(64px, 8vw, 128px) var(--gut) }
+.qa > div { margin-top: 40px }
+details { border-bottom: 1px solid var(--line) }
+details:first-child { border-top: 1px solid var(--line) }
+summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; padding: 22px 0; font-size: 19px; font-weight: 500; transition: color .2s }
+summary:hover { color: var(--blue) }
+summary::-webkit-details-marker { display: none }
+summary::after { content: ""; flex: none; width: 16px; height: 16px; margin-top: 7px; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat; transition: rotate .3s }
+details[open] summary::after { rotate: 45deg }
+details p { color: var(--mute); padding-bottom: 24px; max-width: 56ch }
+
+/* Contact, name, footer */
+.contact { display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(32px, 6vw, 96px); padding: clamp(72px, 9vw, 140px) var(--gut) }
+.contact > div p { color: var(--mute); margin-top: 20px; max-width: 42ch }
+form { display: grid; gap: 18px }
+label { display: grid; gap: 6px; font-weight: 600; font-size: 15px }
+input, select, textarea { font: 400 16px/1.5 'Manrope', system-ui, sans-serif; width: 100%; min-height: 52px; border: 1px solid #8490a5; border-radius: 3px; padding: 12px 14px; background: #fff; color: var(--ink) }
+textarea { min-height: 120px; resize: vertical }
+form .btn { justify-self: start }
+form small { font-size: 14px; color: var(--mute) }
+.name { background: var(--navy); color: #fff; display: flex; justify-content: space-between; padding: clamp(40px, 5vw, 80px) var(--gut) 0; position: relative; overflow: clip; cursor: default; font-size: 9.6vw; line-height: 1; user-select: none }
+.name span { font-weight: 800; transition: font-weight .35s ease-out }
+.name::after { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(transparent, var(--navy)); pointer-events: none }
+footer { background: var(--navy); color: var(--on-navy); padding: 12px var(--gut) 36px; margin-top: -1px; position: relative }
+footer > div:last-child { display: flex; flex-wrap: wrap; gap: 10px 40px; align-items: center; padding-top: 24px }
+footer .logo { color: #fff }
+footer a { padding: 8px 0; text-underline-offset: 4px }
+
+@media (max-width: 1000px) {
+  .burger { display: block }
+  .links { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; gap: 0; background: var(--navy); padding: 4px var(--gut) 20px; border-bottom: 1px solid var(--hair) }
+  .links.open { display: flex }
+  .links a { font-size: 18px }
+  .say, .intro { flex-direction: column; align-items: flex-start }
+  .say p, .intro p { flex-basis: auto }
+  .work, .ai-in, .ask, .contact { grid-template-columns: minmax(0, 1fr) }
+  .stage { min-height: 440px }
+  .one::before { background: radial-gradient(ellipse 85% 60% at center, var(--navy) 60%, transparent) }
+}
+@media (max-width: 620px) {
+  .four { grid-template-columns: 1fr; gap: 36px }
+  .four h3 { padding-bottom: 12px }
+  .tabs { grid-template-columns: 1fr }
+  .foot { flex-direction: column }
+  .rail article { margin-top: 0; min-height: 400px; flex-basis: 82vw }
+  .top .btn { padding-inline: 16px }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<header class="top">
+  <nav aria-label="Ana menü">
+    <a class="logo" href="#ust"><span><b>BKD</b> Yazılım</span></a>
+    <div class="links" id="menu"><a href="#erp">BKD ERP</a><a href="#hizmetler">Hizmetler</a><a href="#yapay-zeka">Yapay zeka</a><a href="#sorular">Sorular</a></div>
+    <a class="btn" href="#iletisim">Teklif al</a>
+    <button class="burger" type="button" aria-label="Menü" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+  </nav>
+</header>
+
+<main id="ust">
+  <section class="hero">
+    <canvas id="shoal" aria-hidden="true"></canvas>
+    <div class="draw line" style="--c:var(--hair)"></div>
+    <div class="say">
+      <h1 class="rise">Dağınık işi düzenli sisteme çeviriyoruz</h1>
+      <p>Şirketler için ERP geliştiriyor, programlarınızı birbirine bağlıyor, evrak işini yapay zeka ile azaltıyoruz.</p>
+    </div>
+    <div class="draw" style="--c:var(--hair);--d:.4s"></div>
+    <div class="foot"><span>İstanbul</span><span>BKD ERP geliştirme aşamasında</span></div>
+  </section>
+
+  <section class="screens" id="erp">
+    <div class="intro">
+      <h2 class="rise">Sipariş, stok ve muhasebe <span class="soft">aynı kayıtta</span></h2>
+      <p>BKD ERP, şirketlerin günlük işini tek yerden yürütmesi için hazırlanıyor. Ekranlarda örnek veriler gösterilir.</p>
+    </div>
+    <div class="rail" id="rail" tabindex="0" role="region" aria-label="BKD ERP ekranları">
+      <article class="dark" style="--w:36vw;--h:470px;--up:0px;--n:0"><h3>Stok durumu</h3><p>Kalan miktar giriş ve çıkışlardan hesaplanır.</p>
+        <div class="box"><div class="bar"><b>Ürün 1</b><div><i style="--a:0%;--l:84%">420 koli</i></div></div><div class="bar"><b>Ürün 2</b><div><i style="--a:0%;--l:62%">310 koli</i></div></div><div class="bar"><b>Ürün 3</b><div><i style="--a:0%;--l:44%">220 koli</i></div></div><div class="bar"><b>Ürün 4</b><div><i style="--a:0%;--l:30%">150 koli</i></div></div></div></article>
+      <article style="--w:25vw;--h:390px;--up:88px;--n:1"><h3>Teklif</h3><p>Onay durumu müşterinin kaydında görünür.</p>
+        <div class="box"><svg class="sign" viewBox="0 0 260 92" aria-hidden="true"><path pathLength="1" d="M14 66c20-52 40-58 34-22-4 26-18 34-12 16 8-24 30-30 30-10 0 16 12 10 20-4 8-16 18-10 12 4-5 12 8 12 18-2 12-18 26-36 32-30 8 8-28 50-14 48 18-2 30-34 44-28 10 6-10 22 6 20 14-2 26-12 48-14"/></svg><div class="row" style="border:0"><span>Firma A</span><span class="tag">İmzalandı</span></div></div></article>
+      <article style="--w:30vw;--h:430px;--up:24px;--n:2"><h3>Siparişler</h3><p>Onaylar mesajlarda kaybolmaz.</p>
+        <div class="box"><div class="row"><span>Firma A, 40 koli</span><span class="tag">Onaylandı</span></div><div class="row"><span>Firma B, 25 koli</span><span class="tag">Onaylandı</span></div><div class="row"><span>Firma C, 10 koli</span><span class="tag wait">Bekliyor</span></div><div class="row"><span>Firma D, 18 koli</span><span class="tag">Onaylandı</span></div></div></article>
+      <article class="dark" style="--w:27vw;--h:410px;--up:72px;--n:3"><h3>Muhasebe listesi</h3><p>Onaylı siparişlerden oluşur, Excel’e aktarılır.</p>
+        <div class="box"><div class="row"><span>Firma A</span><b>12.400 ₺</b></div><div class="row"><span>Firma B</span><b>8.750 ₺</b></div><div class="row"><span>Firma D</span><b>6.100 ₺</b></div><div class="row"><span>Onaylı toplam</span><b>27.250 ₺</b></div></div></article>
+    </div>
+    <div class="ctl"><button type="button" id="prev" aria-label="Önceki ekran"><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7H1M7 1 1 7l6 6"/></svg></button><button type="button" id="next" aria-label="Sonraki ekran"><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h16M11 1l6 6-6 6"/></svg></button></div>
+  </section>
+
+  <section class="work" id="hizmetler">
+    <div><h2 class="rise">Neler yapıyoruz?</h2><p>Yeni bir program almanız gerekmeyebilir. Önce kullandıklarınıza bakarız.</p></div>
+    <div class="four">
+      <div><div class="draw"></div><h3>BKD ERP</h3><ul><li>Müşteri ve tedarikçi kayıtları</li><li>Sipariş ve stok takibi</li><li>Muhasebeye Excel aktarımı</li></ul></div>
+      <div><div class="draw"></div><h3>Sistem entegrasyonu</h3><ul><li>Logo ERP bağlantısı</li><li>Programlar arası veri akışı</li><li>Elle girilen kayıtları azaltma</li></ul></div>
+      <div><div class="draw"></div><h3>Yazılım danışmanlığı</h3><ul><li>C# ve .NET uygulamaları</li><li>SQL Server ve raporlama</li><li>Mevcut sistemi inceleme</li></ul></div>
+      <div><div class="draw"></div><h3>Yapay zeka çözümleri</h3><ul><li>Evraktan veri okuma</li><li>Otomatik rapor özeti</li><li>Müşteri mesajına yanıt taslağı</li></ul></div>
+    </div>
+  </section>
+
+  <section class="ai" id="yapay-zeka">
+    <div class="tabs" role="tablist" aria-label="Yapay zeka örnekleri">
+      <button role="tab" id="t0" aria-controls="p0" aria-selected="true">Evrak okuma</button><button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">Rapor özeti</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Yanıt taslağı</button>
+    </div>
+    <div class="ai-in">
+      <div class="ai-l">
+        <h2 class="rise">Tekrar eden işi yapay zekaya bırakın</h2>
+        <p>Taslağı yapay zeka hazırlar, son kontrol sizde kalır.</p>
+        <a class="btn" href="#iletisim">İhtiyacınızı anlatın</a>
+        <ul><li>Hangi işin zaman aldığını buluruz</li><li>Küçük bir örnekle deneriz</li><li>İşe yararsa sisteminize bağlarız</li></ul>
+      </div>
+      <div class="stage"><canvas id="wave" aria-hidden="true"></canvas>
+        <div class="paper play" id="p0" role="tabpanel" aria-labelledby="t0"><h3>Fatura</h3><dl><div><dt>Belge no</dt><dd style="--k:0">ÖRN-0142</dd></div><div><dt>Tarih</dt><dd style="--k:1">12.03.2027</dd></div><div><dt>Ara toplam</dt><dd style="--k:2">4.000,00 ₺</dd></div><div><dt>KDV %20</dt><dd style="--k:3">800,00 ₺</dd></div><div><dt>Toplam</dt><dd style="--k:4">4.800,00 ₺</dd></div></dl><small>Örnek belge</small></div>
+        <div class="paper" id="p1" role="tabpanel" aria-labelledby="t1" hidden><h3>Haftalık satış</h3><div class="eq" id="eq" aria-hidden="true"></div><p>Siparişler hafta sonuna doğru artıyor. Pazartesi ve salı daha sakin geçiyor.</p><small>Örnek özet</small></div>
+        <div class="paper" id="p2" role="tabpanel" aria-labelledby="t2" hidden><h3>Müşteri mesajı</h3><p class="msg">Merhaba, 40 koli için fiyat alabilir miyim?</p><p class="msg">Merhaba, hemen hazırlıyoruz. Hangi ürünü istediğinizi ve teslimat adresini paylaşır mısınız?</p><small>Taslak, siz onaylamadan gönderilmez</small></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="one" id="one">
+    <div class="cells" id="cells" aria-hidden="true"></div>
+    <div class="mid"><div class="big" id="big">1</div><h2>kayıt, ayrı ayrı dosyalar yerine</h2><p>Siparişi bir kez girersiniz. Stok, onay ve muhasebe listesi aynı kayıttan beslenir.</p><a class="btn" href="#iletisim">Teklif al</a></div>
+  </div>
+
+  <div class="over">
+    <section class="ask">
+      <div class="how"><h2 class="rise">Nasıl çalışırız?</h2><ol>
+        <li><div><h3>Dinleriz</h3><p>Sizi en çok yoran işi konuşuruz.</p></div></li>
+        <li><div><h3>Taslak çıkarırız</h3><p>Kod yazmadan önce ekranları birlikte görürüz.</p></div></li>
+        <li><div><h3>Geliştiririz</h3><p>Küçük parçalar halinde teslim ederiz.</p></div></li>
+        <li><div><h3>Destekleriz</h3><p>Kullanırken çıkan sorunları çözeriz.</p></div></li></ol></div>
+      <div class="qa" id="sorular"><h2 class="rise">Merak edilenler</h2><div>
+        <details open><summary>Ürün hazır mı?</summary><p>BKD ERP geliştirme aşamasında. İlk kullanıcıların ihtiyaçlarına göre şekilleniyor.</p></details>
+        <details><summary>Hangi şirketler için uygun?</summary><p>Sipariş, stok ve müşteri takibini Excel ya da ayrı programlarla yürüten küçük ve orta ölçekli şirketler için. Sektörünüze özel ihtiyaçları ilk görüşmede konuşuruz.</p></details>
+        <details><summary>Fiyat nedir?</summary><p>İhtiyacınızı dinledikten sonra teklif veriyoruz.</p></details>
+        <details><summary>Mevcut programımla çalışır mı?</summary><p>Programınıza bağlı. İlk görüşmede entegrasyon yolunu inceleriz.</p></details>
+        <details><summary>Yapay zeka benim yerime karar verir mi?</summary><p>Hayır. Taslak hazırlar ve bilgi çıkarır, onay sizde kalır.</p></details></div></div>
+    </section>
+
+    <section class="contact" id="iletisim">
+      <div><h2 class="rise">Sizi en çok yoran işi anlatın</h2><p>Formu doldurun, mesajınız WhatsApp’ta hazır açılsın. Göndermeden önce düzenleyebilirsiniz.</p></div>
+      <form id="form">
+        <label>Adınız ve firmanız<input id="ad" name="ad" autocomplete="name" required></label>
+        <label>Konu<select id="konu" name="konu"><option>BKD ERP</option><option>Sistem entegrasyonu</option><option>Yazılım danışmanlığı</option><option>Yapay zeka çözümleri</option></select></label>
+        <label>Kısaca ihtiyacınız<textarea id="ihtiyac" name="ihtiyac" rows="4" required></textarea></label>
+        <a class="btn" id="wa" href="https://wa.me/905521261599" target="_blank" rel="noopener">WhatsApp’ta aç</a>
+        <small>Bu site yazdıklarınızı kaydetmez.</small>
+      </form>
+    </section>
+    <div class="name" id="name" aria-hidden="true"></div>
+    <footer><div class="draw" style="--c:var(--hair)"></div><div><a class="logo" href="#ust"><span><b>BKD</b> Yazılım</span></a><span>İstanbul</span><a href="tel:+905521261599">0552 126 15 99</a><a href="https://wa.me/905521261599" target="_blank" rel="noopener">WhatsApp</a></div></footer>
+  </div>
+</main>
+<div class="glass" id="glass" aria-hidden="true">Sürükle</div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id)
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+const rnd = (i, k) => { const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s) }
+
+// Headings: wrap each word so it can rise from its line
+const wrapWords = (node) => {
+  for (const n of [...node.childNodes]) {
+    if (n.nodeType === 1) { wrapWords(n); continue }
+    const out = document.createDocumentFragment()
+    for (const part of n.textContent.split(/(\s+)/)) {
+      if (!part.trim()) { out.append(part); continue }
+      const w = document.createElement('span'), s = document.createElement('span')
+      w.className = 'w'; s.textContent = part; s.style.setProperty('--i', count++); w.append(s); out.append(w)
+    }
+    n.replaceWith(out)
+  }
+}
+let count = 0
+document.querySelectorAll('.rise').forEach((h) => { count = 0; wrapWords(h) })
+const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' })
+document.querySelectorAll('.rise, .draw, .rail').forEach((e) => seen.observe(e))
+
+// Menu
+const burger = document.querySelector('.burger'), menu = $('menu')
+const setMenu = (o) => { menu.classList.toggle('open', o); burger.setAttribute('aria-expanded', o) }
+burger.onclick = () => setMenu(!menu.classList.contains('open'))
+menu.onclick = (e) => { if (e.target.closest('a')) setMenu(false) }
+addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false) })
+
+// A canvas that fits its box and only runs while visible
+function scene(canvas, draw) {
+  const c = canvas.getContext('2d')
+  let w = 0, h = 0, on = false, raf = 0
+  const tick = (t) => { c.clearRect(0, 0, w, h); draw(c, w, h, t / 1000); raf = on && !calm ? requestAnimationFrame(tick) : 0 }
+  const fit = new ResizeObserver(() => {
+    const d = Math.min(devicePixelRatio || 1, 2)
+    w = canvas.clientWidth; h = canvas.clientHeight
+    canvas.width = w * d; canvas.height = h * d; c.setTransform(d, 0, 0, d, 0, 0)
+    if (!raf) tick(performance.now())
+  })
+  fit.observe(canvas)
+  const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf && !calm) raf = requestAnimationFrame(tick) })
+  io.observe(canvas)
+}
+
+// Hero: loose cells swim like a shoal, then line up as a table, and loosen again
+const ptr = { x: -999, y: -999 }
+document.querySelector('.hero').addEventListener('pointermove', (e) => { const r = $('shoal').getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top })
+document.querySelector('.hero').addEventListener('pointerleave', () => { ptr.x = ptr.y = -999 })
+const ease = (p) => p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2
+const T0 = performance.now() / 1000
+scene($('shoal'), (c, w, h, now) => {
+  const t = now - T0, small = w < 700
+  const cols = small ? 13 : 34, rows = small ? 17 : 19, n = cols * rows
+  const x0 = small ? w * .06 : w * .3, gw = small ? w * .88 : w * .67, y0 = h * .08, gh = h * (small ? .4 : .5)
+  const cw = gw / cols, ch = gh / rows
+  // 12s cycle: shoal, gather, table, loosen
+  const p = t % 12
+  const order = calm ? 1 : p < 4 ? 0 : p < 6.5 ? (p - 4) / 2.5 : p < 9.5 ? 1 : 1 - (p - 9.5) / 2.5
+  const cx = w * (small ? .5 : .62) + Math.sin(t * .3) * w * .04, cy = h * .3 + Math.cos(t * .37) * h * .03
+  const R = Math.min(w * (small ? .46 : .3), h * .6)
+  for (let i = 0; i < n; i++) {
+    const a = rnd(i, 1), b = rnd(i, 2), z = rnd(i, 3)
+    const ang = a * 6.283 + t * (.28 + z * .3), r = R * (.22 + .88 * Math.sqrt(b))
+    let x = cx + Math.cos(ang) * r * 1.3 + Math.sin(t * .7 + a * 9) * 14
+    let y = cy + Math.sin(ang) * r * .5 + Math.sin(ang * 2 + z * 4) * r * .13
+    const dir = Math.atan2(Math.cos(ang) * .5 + Math.cos(ang * 2 + z * 4) * .26, -Math.sin(ang) * 1.3)
+    const q = ease(Math.min(1, Math.max(0, order * 1.5 - a * .5)))
+    const gx = x0 + (i % cols + .5) * cw, gy = y0 + (Math.floor(i / cols) + .5) * ch
+    x += (gx - x) * q; y += (gy - y) * q
+    const dx = x - ptr.x, dy = y - ptr.y, d = Math.hypot(dx, dy)
+    if (d < 130 && d > 0) { const f = (1 - d / 130) ** 2 * 60; x += dx / d * f; y += dy / d * f }
+    const len = (6 + z * 15) * (1 - q) + cw * .8 * q, th = (2 + z * 4) * (1 - q) + ch * .62 * q
+    const turn = Math.atan2(Math.sin(dir), Math.cos(dir)) * (1 - q)
+    c.save(); c.translate(x, y); c.rotate(turn)
+    c.fillStyle = b > .93 ? '#2f78ff' : `rgba(214,226,250,${(.22 + z * .68) * (1 - q * .62)})`
+    c.fillRect(-len / 2, -th / 2, len, th)
+    c.restore()
+  }
+})
+
+// A wire floor rolling behind the AI card
+scene($('wave'), (c, w, h, t) => {
+  const pt = (u, v) => {
+    const z = 1.2 + v * 7, x = (u - .5) * 17
+    const y = 1.5 - .28 * (Math.sin(x * .9 + t) + Math.cos(z * 1.3 + t * .8) + Math.sin((x + z) * .5 - t))
+    return [w / 2 + x / z * w * .42, h * .3 + y / z * h * .62]
+  }
+  c.strokeStyle = 'rgba(150,180,240,.34)'; c.lineWidth = 1; c.beginPath()
+  for (let v = 0; v <= 26; v++) for (let u = 0; u <= 44; u++) { const p = pt(u / 44, v / 26); u ? c.lineTo(...p) : c.moveTo(...p) }
+  for (let u = 0; u <= 44; u++) for (let v = 0; v <= 26; v++) { const p = pt(u / 44, v / 26); v ? c.lineTo(...p) : c.moveTo(...p) }
+  c.stroke()
+})
+
+// Screens: native scroller, plus mouse drag and a cursor that shows only over a card
+const rail = $('rail'), glass = $('glass')
+const fine = matchMedia('(hover: hover) and (pointer: fine)')
+let from = null
+const step = (d) => rail.scrollBy({ left: d * (rail.children[0].offsetWidth + 24), behavior: calm ? 'auto' : 'smooth' })
+$('prev').onclick = () => step(-1)
+$('next').onclick = () => step(1)
+rail.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); step(d) } }
+rail.onpointerdown = (e) => { if (e.pointerType === 'mouse' && e.button === 0) { from = { x: e.clientX, s: rail.scrollLeft }; rail.setPointerCapture(e.pointerId); rail.classList.add('drag') } }
+rail.onpointermove = (e) => {
+  if (from) rail.scrollLeft = from.s - (e.clientX - from.x)
+  const can = rail.scrollWidth > rail.clientWidth + 4
+  glass.style.translate = `${e.clientX}px ${e.clientY}px`
+  glass.classList.toggle('on', can && fine.matches && e.pointerType === 'mouse' && !!document.elementFromPoint(e.clientX, e.clientY)?.closest('.rail article'))
+}
+rail.onpointerup = rail.onpointercancel = () => { from = null; rail.classList.remove('drag') }
+rail.onpointerleave = () => glass.classList.remove('on')
+addEventListener('scroll', () => glass.classList.remove('on'), { passive: true })
+
+// AI tabs
+$('eq').innerHTML = [18, 24, 22, 30, 38, 34, 46, 52, 60, 72, 88, 100, 92, 70, 48, 36].map((v, k) => `<i style="--v:${v}%;--k:${k}"></i>`).join('')
+const tabs = [...document.querySelectorAll('[role=tab]')]
+const pick = (i) => tabs.forEach((t, k) => {
+  const on = k === i, p = $('p' + k)
+  t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; p.hidden = !on; p.classList.toggle('play', on)
+})
+tabs.forEach((t, i) => {
+  t.onclick = () => pick(i)
+  t.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const k = (i + d + 3) % 3; pick(k); tabs[k].focus() } }
+})
+
+// One record: cells flicker around the number, which counts down from twelve files
+const bits = ['Firma A', '40 koli', 'Stok', '12.400 ₺', 'Firma B', 'Onaylı', '12 Mart', 'Sipariş', 'Firma C', '25 koli', 'Teklif', 'Firma D', '8.750 ₺', 'Fatura']
+const cells = $('cells')
+cells.innerHTML = [40, -10, -50, -20, 10, 10, -20, -50, -10, 40].map((t, c) => `<div style="--t:${t}px;--w:${[96, 112, 128, 136, 136, 136, 136, 128, 112, 96][c]}px">${Array.from({ length: 14 }, (_, r) => `<span>${bits[(c * 5 + r * 3) % bits.length]}</span>`).join('')}</div>`).join('')
+const all = [...cells.querySelectorAll('span')]
+let blink = 0, counted = false
+const one = new IntersectionObserver(([e]) => {
+  clearInterval(blink)
+  if (!e.isIntersecting || calm) return
+  blink = setInterval(() => { for (let i = 0; i < 6; i++) { const s = all[Math.floor(Math.random() * all.length)]; s.classList.toggle('on', !s.classList.contains('on') && Math.random() < .45); s.textContent = bits[Math.floor(Math.random() * bits.length)] } }, 700)
+  if (counted) return
+  counted = true
+  const t0 = performance.now()
+  const down = (t) => { const p = Math.min(1, (t - t0) / 1800); $('big').textContent = Math.round(12 - 11 * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(down) }
+  requestAnimationFrame(down)
+}, { threshold: .35 })
+one.observe($('one'))
+
+// Name: letters go light when swept right, bold when swept left
+$('name').innerHTML = [...'BKD YAZILIM'].map((l) => l === ' ' ? '<i></i>' : `<span>${l}</span>`).join('')
+$('name').onmousemove = (e) => { if (e.target.matches('span') && e.movementX) e.target.style.fontWeight = e.movementX > 0 ? 200 : 800 }
+
+// The link carries a ready-made WhatsApp message; nothing is stored
+const form = $('form'), wa = $('wa')
+const compose = () => { wa.href = 'https://wa.me/905521261599?text=' + encodeURIComponent(`Merhaba, ${$('konu').value} için yazıyorum.\nAd/Firma: ${$('ad').value.trim()}\nİhtiyaç: ${$('ihtiyac').value.trim()}`) }
+wa.onclick = (e) => { if (form.reportValidity()) compose(); else e.preventDefault() }
+form.oninput = compose
+form.onsubmit = (e) => { e.preventDefault(); wa.click() }
+}
+</script>
+</body>
+</html>
